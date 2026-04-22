@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>수도권마케팅기획팀 캔미팅 — 4/29(수) 미정의 미학</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --sun: #fff4d6;
+      --mint: #c8f7e3;
+      --coral: #ff8a80;
+      --sky: #b3e5fc;
+      --ink: #1a2b3c;
+      --muted: #4a6072;
+      --card: #ffffff;
+      --shadow: 0 12px 40px rgba(26, 43, 60, 0.12);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans KR", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #ffe0ef 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, var(--sky) 0%, transparent 50%),
+        linear-gradient(180deg, var(--sun) 0%, #fff 35%, var(--mint) 100%);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
+
+    header.hero {
+      background: var(--card);
+      border-radius: calc(var(--radius) + 8px);
+      padding: 28px 26px 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    header.hero::after {
+      content: "⛺";
+      position: absolute;
+      right: 18px;
+      top: 16px;
+      font-size: 2.6rem;
+      opacity: 0.35;
+      transform: rotate(-8deg);
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--coral), #ffb74d);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(1.45rem, 4vw, 2rem);
+      line-height: 1.25;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+    .sub strong { color: var(--ink); }
+
+    .notice {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #fff8e1;
+      border: 1px dashed #f9a825;
+      font-size: 0.9rem;
+      color: #5d4037;
+    }
+    .notice.ok { background: #e8f5e9; border-color: #66bb6a; color: #1b5e20; }
+
+    section {
+      margin-top: 22px;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+    }
+    section h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    section p, section li { color: var(--muted); line-height: 1.6; font-size: 0.95rem; }
+    ol.steps { padding-left: 1.2rem; margin: 0; }
+    ol.steps li { margin-bottom: 10px; }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+    }
+    .slot {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f5fbff, #f3fff8);
+      border: 1px solid #e3eef5;
+    }
+    .slot .time {
+      flex: 0 0 auto;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #0277bd;
+      min-width: 7.2em;
+    }
+    .slot .body { flex: 1; }
+    .slot .title { font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+
+    .grid-2 {
+      display: grid;
+      gap: 16px;
+    }
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    label { font-weight: 600; font-size: 0.88rem; color: var(--ink); display: block; margin-bottom: 6px; }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid #e0e7ef;
+      font: inherit;
+      background: #fafbff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #42a5f5;
+      box-shadow: 0 0 0 3px rgba(66, 165, 245, 0.2);
+    }
+    textarea { min-height: 100px; resize: vertical; }
+
+    .checks {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #edf2f7;
+      cursor: pointer;
+    }
+    .check input { width: 18px; height: 18px; accent-color: #26a69a; }
+
+    .radios label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: 500;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #e8eef5;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .radios label:has(input:checked) {
+      border-color: #7e57c2;
+      background: #f3e5f5;
+    }
+    .radios input { margin-top: 3px; accent-color: #7e57c2; }
+
+    button.primary {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(90deg, #7e57c2, #42a5f5);
+      box-shadow: 0 8px 22px rgba(66, 165, 245, 0.35);
+      margin-top: 10px;
+    }
+    button.primary:active { transform: translateY(1px); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat {
+      text-align: center;
+      padding: 12px 8px;
+      border-radius: 14px;
+      background: #fff9c4;
+      border: 1px solid #fff176;
+    }
+    .stat:nth-child(2) { background: #e1f5fe; border-color: #81d4fa; }
+    .stat:nth-child(3) { background: #fce4ec; border-color: #f48fb1; }
+    .stat .n { font-size: 1.6rem; font-weight: 800; color: var(--ink); }
+    .stat .l { font-size: 0.75rem; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+
+    .bars { margin-top: 12px; display: grid; gap: 8px; }
+    .bar-row { display: grid; grid-template-columns: 1fr 48px; gap: 8px; align-items: center; font-size: 0.82rem; }
+    .bar {
+      height: 12px;
+      border-radius: 999px;
+      background: #eceff1;
+      overflow: hidden;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffb300, #ff7043);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .list {
+      margin-top: 12px;
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid #edf2f7;
+      border-radius: 12px;
+      padding: 8px;
+      background: #fafafa;
+      font-size: 0.88rem;
+    }
+    .list-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #fff;
+      border: 1px solid #f0f4f8;
+    }
+    .list-item:last-child { margin-bottom: 0; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="badge">TEAM 캔미팅 · 장소는 아직 TBD, 마음은 FULL</span>
+      <h1>수도권마케팅기획팀<br />4/29(수) 캔미팅 안내</h1>
+      <p class="sub">
+        일정은 꽉 찼고요, 장소만 아직 <em>자유영혼</em> 상태입니다. (곧 정해질 거예요. 아마도. 희망을 담아 ⛺)
+      </p>
+      <div id="syncNotice" class="notice"></div>
+    </header>
+
+    <section>
+      <h2>📌 핵심 정보</h2>
+      <ul>
+        <li><strong>캔미팅 일시:</strong> 2026년 4월 29일(수) 14:00 ~ 18:00</li>
+        <li><strong>장소:</strong> 미정 (미정이지만 분명 존재할 예정)</li>
+        <li><strong>목적:</strong> 「기본 지키기」 팀 Ground Rule 수립 및 팀 빌딩</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>🗓️ 타임라인</h2>
+      <ol class="steps">
+        <li><strong>팀 점심 식사</strong> (장소 미정)</li>
+        <li><strong>식사 후 ~ 14:00</strong> 캔미팅 장소로 개별 이동 (장소 미정)</li>
+        <li><strong>캔미팅 진행</strong></li>
+      </ol>
+      <div class="timeline" style="margin-top: 14px;">
+        <div class="slot">
+          <div class="time">14:00–15:00</div>
+          <div class="body">
+            <div class="title">「기본지키기」 팀 논의 &amp; Ground Rule</div>
+            <div class="muted">주제: (1) 근태 (2) Compliance (3) 정보보안 — 사전과제 2개 골라오기!</div>
+          </div>
+        </div>
+        <div class="slot">
+          <div class="time">15:00–15:20</div>
+          <div class="body">
+            <div class="title">휴식</div>
+            <div class="muted">눈도 쉬고, 물도 마시고, 밈도 한 스푼</div>
+          </div>
+        </div>
+        <div class="slot">
+          <div class="time">15:20–17:00</div>
+          <div class="body">
+            <div class="title">AX W/S</div>
+            <div class="muted">AX가 뭔지 몰라도 괜찮아요. 같이 가면 됩니다.</div>
+          </div>
+        </div>
+        <div class="slot">
+          <div class="time">17:30~</div>
+          <div class="body">
+            <div class="title">저녁 식사</div>
+            <div class="muted">장소 미정 — “어디 갈까요?”의 로망이 이어집니다</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section>
+        <h2>✍️ 사전과제</h2>
+        <p>
+          위 3가지 중 <strong>정확히 2가지</strong>를 선택하고, 각자 실천 항목을 곰곰이 생각해 오세요.
+          (3개 다 고르고 싶은 마음은 이해하지만, 이번엔 2개만!)
+        </p>
+        <form id="hwForm">
+          <div style="margin-top: 12px;">
+            <label for="hwName">이름</label>
+            <input id="hwName" type="text" placeholder="예: 김캔미" autocomplete="name" required />
+          </div>
+          <div style="margin-top: 12px;">
+            <label>선택 2개 (체크 2개만 됩니다)</label>
+            <div class="checks">
+              <label class="check"><input type="checkbox" name="topic" value="근태" /> (1) 근태</label>
+              <label class="check"><input type="checkbox" name="topic" value="Compliance" /> (2) Compliance</label>
+              <label class="check"><input type="checkbox" name="topic" value="정보보안" /> (3) 정보보안</label>
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <label for="hwText">실천 항목 (짧게라도 OK)</label>
+            <textarea id="hwText" placeholder="예: 주 1회 근태 셀프 점검 체크리스트 만들기" required></textarea>
+          </div>
+          <button class="primary" type="submit">사전과제 제출</button>
+        </form>
+        <p class="muted" style="margin-top: 10px;">제출 내역은 아래에 쌓입니다. 수정은 같은 이름으로 다시 제출!</p>
+        <div id="hwList" class="list" aria-live="polite"></div>
+      </section>
+
+      <section>
+        <h2>🗳️ 참석 여부 투표</h2>
+        <p>본인 이름 입력 후 한 표! 바꾸면 <strong>같은 이름으로 덮어쓰기</strong> 됩니다.</p>
+        <form id="voteForm">
+          <div style="margin-top: 12px;">
+            <label for="voteName">이름</label>
+            <input id="voteName" type="text" placeholder="예: 박캠핑" autocomplete="name" required />
+          </div>
+          <div style="margin-top: 12px;">
+            <label>선택</label>
+            <div class="radios">
+              <label><input type="radio" name="vote" value="full" required /> ① 참석 (전일정)</label>
+              <label><input type="radio" name="vote" value="no_dinner" /> ② 참석 (저녁식사 불참)</label>
+              <label><input type="radio" name="vote" value="absent" /> ③ 불참</label>
+            </div>
+          </div>
+          <button class="primary" type="submit">투표 제출</button>
+        </form>
+
+        <div class="stats" id="voteStats">
+          <div class="stat"><div class="n" id="cFull">0</div><div class="l">① 전일정</div></div>
+          <div class="stat"><div class="n" id="cDinner">0</div><div class="l">② 저녁 제외</div></div>
+          <div class="stat"><div class="n" id="cAbsent">0</div><div class="l">③ 불참</div></div>
+        </div>
+        <div class="bars" id="voteBars"></div>
+        <p class="muted" style="margin-top: 8px;" id="voteLive">집계 대기 중…</p>
+        <div id="voteList" class="list" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <footer>
+      수도권마케팅기획팀 · 캔미팅 운영 페이지 · 장소 확정되면 여기도 업데이트 예정
+    </footer>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-pUP2C7VtJ8pJi5fJwrSLTTG923JmK2c",
+      authDomain: "canmeeting-7b524.firebaseapp.com",
+      projectId: "canmeeting-7b524",
+      storageBucket: "canmeeting-7b524.firebasestorage.app",
+      messagingSenderId: "701997471132",
+      appId: "1:701997471132:web:3c5d6366d454e50fea2459"
+    };
+
+    const LS_VOTES = "canmeeting2026_votes";
+    const LS_HW = "canmeeting2026_hw";
+    const COL = "canmeeting2026";
+
+    const useFirebase =
+      typeof firebase !== "undefined" &&
+      firebaseConfig &&
+      firebaseConfig.apiKey &&
+      !/^YOUR_/i.test(firebaseConfig.apiKey) &&
+      firebaseConfig.projectId &&
+      !/^YOUR_/i.test(firebaseConfig.projectId);
+
+    let db = null;
+    if (useFirebase) {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    }
+
+    const syncEl = document.getElementById("syncNotice");
+    if (useFirebase) {
+      syncEl.className = "notice ok";
+      syncEl.innerHTML = "<strong>실시간 집계</strong> — 팀원 화면에 같이 반영됩니다.";
+    } else {
+      syncEl.className = "notice";
+      syncEl.innerHTML = "<strong>로컬 저장</strong> — 이 브라우저에만 반영되며 다른 기기와는 연동되지 않습니다.";
+    }
+
+    function slugId(name) {
+      const n = (name || "").trim();
+      if (!n) return "anon";
+      return "u_" + encodeURIComponent(n).replace(/%/g, "_").slice(0, 120);
+    }
+
+    function loadLocal(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || "{}");
+      } catch {
+        return {};
+      }
+    }
+    function saveLocal(key, obj) {
+      localStorage.setItem(key, JSON.stringify(obj));
+    }
+
+    /* ----- votes ----- */
+    const cFull = document.getElementById("cFull");
+    const cDinner = document.getElementById("cDinner");
+    const cAbsent = document.getElementById("cAbsent");
+    const voteBars = document.getElementById("voteBars");
+    const voteList = document.getElementById("voteList");
+    const voteLive = document.getElementById("voteLive");
+
+    function tallyVotes(map) {
+      let full = 0, noDinner = 0, absent = 0;
+      const rows = [];
+      Object.keys(map).forEach((id) => {
+        const v = map[id];
+        if (!v || !v.choice) return;
+        if (v.choice === "full") full++;
+        else if (v.choice === "no_dinner") noDinner++;
+        else if (v.choice === "absent") absent++;
+        rows.push({ name: v.name || id, choice: v.choice, at: v.updatedAt });
+      });
+      rows.sort((a, b) => (b.at || 0) - (a.at || 0));
+      return { full, noDinner, absent, rows };
+    }
+
+    function renderVotes(map) {
+      const { full, noDinner, absent, rows } = tallyVotes(map);
+      cFull.textContent = full;
+      cDinner.textContent = noDinner;
+      cAbsent.textContent = absent;
+      const total = full + noDinner + absent;
+      const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
+      voteBars.innerHTML = [
+        ["① 전일정", full, pct(full), "#42a5f5"],
+        ["② 저녁 제외", noDinner, pct(noDinner), "#7e57c2"],
+        ["③ 불참", absent, pct(absent), "#ef5350"]
+      ]
+        .map(
+          ([label, n, p, color]) => `
+        <div class="bar-row">
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span>${label}</span><span>${n}명 (${p}%)</span>
+            </div>
+            <div class="bar"><i style="width:${p}%;background:${color}"></i></div>
+          </div>
+        </div>`
+        )
+        .join("");
+      voteList.innerHTML = rows.length
+        ? rows
+            .map((r) => {
+              const label =
+                r.choice === "full"
+                  ? "① 전일정"
+                  : r.choice === "no_dinner"
+                  ? "② 저녁 제외"
+                  : "③ 불참";
+              const t = r.at ? new Date(r.at).toLocaleString("ko-KR") : "";
+              return `<div class="list-item"><strong>${escapeHtml(r.name)}</strong> — ${label}<div class="muted">${t}</div></div>`;
+            })
+            .join("")
+        : '<div class="muted" style="padding:8px;">아직 투표가 없습니다. 첫 주자의 용기를 기다립니다.</div>';
+      voteLive.textContent = useFirebase
+        ? "실시간 반영 중입니다."
+        : "이 브라우저 기준 집계입니다.";
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("voteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("voteName").value.trim();
+      const choice = (document.querySelector('input[name="vote"]:checked') || {}).value;
+      if (!name || !choice) return;
+      const payload = {
+        name,
+        choice,
+        updatedAt: Date.now()
+      };
+      const id = slugId(name);
+      if (useFirebase) {
+        await db.collection(COL).doc("votes").collection("items").doc(id).set(payload);
+      } else {
+        const all = loadLocal(LS_VOTES);
+        all[id] = payload;
+        saveLocal(LS_VOTES, all);
+        renderVotes(all);
+      }
+      e.target.reset();
+    });
+
+    if (useFirebase) {
+      db.collection(COL).doc("votes").collection("items").onSnapshot((snap) => {
+        const map = {};
+        snap.forEach((d) => {
+          map[d.id] = d.data();
+        });
+        renderVotes(map);
+      });
+    } else {
+      renderVotes(loadLocal(LS_VOTES));
+    }
+
+    /* ----- homework ----- */
+    const hwList = document.getElementById("hwList");
+
+    function renderHw(map) {
+      const rows = Object.keys(map).map((id) => ({ id, ...map[id] }));
+      rows.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      hwList.innerHTML = rows.length
+        ? rows
+            .map((r) => {
+              const topics = (r.topics || []).join(", ");
+              const t = r.updatedAt ? new Date(r.updatedAt).toLocaleString("ko-KR") : "";
+              return `<div class="list-item"><strong>${escapeHtml(r.name || "")}</strong> — 선택: ${escapeHtml(
+                topics
+              )}<div class="muted" style="margin-top:4px;">${escapeHtml(r.text || "")}</div><div class="muted">${t}</div></div>`;
+            })
+            .join("")
+        : '<div class="muted" style="padding:8px;">아직 제출이 없습니다. 2개만 고르는 선택의 기로에 서 봅시다.</div>';
+    }
+
+    document.getElementById("hwForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("hwName").value.trim();
+      const text = document.getElementById("hwText").value.trim();
+      const boxes = Array.from(document.querySelectorAll('input[name="topic"]:checked')).map((x) => x.value);
+      if (boxes.length !== 2) {
+        alert("주제는 정확히 2개만 선택해 주세요. (의도적으로 빡센 규칙입니다)");
+        return;
+      }
+      const payload = {
+        name,
+        topics: boxes,
+        text,
+        updatedAt: Date.now()
+      };
+      const id = slugId(name);
+      if (useFirebase) {
+        await db.collection(COL).doc("homework").collection("items").doc(id).set(payload);
+      } else {
+        const all = loadLocal(LS_HW);
+        all[id] = payload;
+        saveLocal(LS_HW, all);
+        renderHw(all);
+      }
+      e.target.reset();
+    });
+
+    const topicBoxes = document.querySelectorAll('input[name="topic"]');
+    topicBoxes.forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const checked = document.querySelectorAll('input[name="topic"]:checked');
+        if (checked.length > 2) {
+          cb.checked = false;
+        }
+      });
+    });
+
+    if (useFirebase) {
+      db.collection(COL).doc("homework").collection("items").onSnapshot((snap) => {
+        const map = {};
+        snap.forEach((d) => {
+          map[d.id] = d.data();
+        });
+        renderHw(map);
+      });
+    } else {
+      renderHw(loadLocal(LS_HW));
+    }
+  </script>
+</body>
+</html>
